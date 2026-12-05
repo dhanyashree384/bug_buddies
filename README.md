@@ -1,522 +1,74 @@
-# ECHOMIND
+PROJECT ECHO – AI-Powered Organizational Knowledge Management System
 
-import pandas as pd
-import streamlit as st
+Project ECHO is an AI-powered organizational knowledge management platform designed to capture, organize, preserve, and retrieve valuable institutional knowledge from documents, project reports, meeting records, and historical information.
 
-from frontend.styles import load_css
+Organizations generate large amounts of information every day. However, valuable solutions, technical knowledge, previous experiences, and important information often become difficult to locate or get lost over time.
 
-from backend.document_processor import extract_text
-from backend.retrieval import retrieve_documents
-from backend.ai_engine import generate_answer
-from backend.memory import load_documents, save_documents
+Project ECHO addresses this challenge by transforming scattered organizational documents into a centralized, intelligent, and searchable knowledge repository.
 
+By integrating Large Language Models (LLMs), Retrieval-Augmented Generation (RAG), vector embeddings, and semantic search, Project ECHO enables users to retrieve relevant organizational knowledge, interact with stored information through natural language, and reuse previously documented insights to solve new problems.
 
-# ==========================================
-# NAVIGATION CALLBACK
-# ==========================================
+Key Features
 
-def navigate_to(page):
-    st.session_state.navigation_radio = page
+* Intelligent Document Processing: Upload and process organizational documents in formats such as PDF, DOCX, and TXT to extract and organize valuable information.
+* AI-Powered Assistant: Interact with organizational knowledge using natural-language questions and receive context-aware responses based on previously uploaded documents.
+* Retrieval-Augmented Generation (RAG): Combine semantic retrieval and LLM-based response generation to provide relevant answers grounded in stored organizational information.
+* Semantic Search: Find relevant information based on meaning and context rather than relying only on exact keyword matches.
+* Forgotten Insights Recovery: Retrieve previously documented solutions, experiences, and useful information that may help address current organizational challenges.
+* Document Version Management: Maintain document versions and support comparisons to help users understand changes in stored information.
+* Interactive Dashboard: Provide a centralized interface for accessing documents, AI assistance, and important knowledge-related information.
 
+Technology Stack
 
-# ==========================================
-# MAIN INTERFACE
-# ==========================================
+Frontend
 
-def display_interface():
+* React.js
+* JavaScript
+* HTML5
+* CSS3
+* Vite
 
-    # ==========================================
-    # 1. LOAD CUSTOM CSS
-    # ==========================================
+Backend
 
-    load_css()
+* Python
+* FastAPI
+* REST APIs
 
-    # ==========================================
-    # 2. SESSION STORAGE
-    # ==========================================
+Database and Storage
 
-    if "documents" not in st.session_state:
-        st.session_state.documents = load_documents()
+* PostgreSQL – Structured data storage
+* Qdrant – Vector database for semantic retrieval
 
-    if "query_count" not in st.session_state:
-        st.session_state.query_count = 0
+AI and Intelligent Retrieval
 
-    if "chat_history" not in st.session_state:
-        st.session_state.chat_history = []
+* Large Language Models (LLMs)
+* Retrieval-Augmented Generation (RAG)
+* Vector Embeddings
+* Semantic Search
+* Contextual Information Retrieval
 
-    # IMPORTANT: Use a separate key for the radio widget
-    if "navigation_radio" not in st.session_state:
-        st.session_state.navigation_radio = "Dashboard"
+Development and Deployment
 
-    # ==========================================
-    # 3. SIDEBAR NAVIGATION
-    # ==========================================
+* Visual Studio Code
+* Docker
+* Git and GitHub
+* Azure AI services – Planned integration
 
-    st.sidebar.markdown(
-        "<h1 style='color:#a78bfa;'>🧠 ECHOMIND</h1>",
-        unsafe_allow_html=True
-    )
+System Workflow
 
-    st.sidebar.caption("BEYOND KNOWLEDGE")
+1. Upload organizational documents and historical records.
+2. Extract and preprocess document content.
+3. Divide documents into smaller, meaningful text chunks.
+4. Generate vector embeddings for processed content.
+5. Store structured information in PostgreSQL and embeddings in Qdrant.
+6. Retrieve relevant document content using semantic search.
+7. Pass retrieved context to the LLM for response generation.
+8. Present context-aware answers and relevant information through the React frontend.
 
-    menu_options = [
-        "Dashboard",
-        "Upload Documents",
-        "Ask AI",
-        "Knowledge Base"
-    ]
+Project Objective
 
-    menu = st.sidebar.radio(
-        "NAVIGATION",
-        menu_options,
-        key="navigation_radio"
-    )
+The primary objective of Project ECHO is to reduce organizational knowledge loss and make existing information easier to access, understand, and reuse.
 
-    st.sidebar.divider()
-    st.sidebar.caption("Powered by Generative AI")
+Rather than repeatedly searching through scattered documents or solving previously encountered problems from scratch, users can interact with a centralized AI-powered knowledge system to discover relevant information and make better-informed decisions.
 
-    # ==========================================
-    # 4. DASHBOARD
-    # ==========================================
-
-    if menu == "Dashboard":
-
-        st.markdown("""
-        <div class="hero-title">🧠 ECHOMIND</div>
-
-        <div class="hero-subtitle">
-            BEYOND KNOWLEDGE • POWERED BY GENERATIVE AI
-        </div>
-
-        <h2>Welcome to your Knowledge Space.</h2>
-
-        <p style="color:#a5afd1;">
-            Your intelligent workspace for document analysis,
-            knowledge discovery and AI-powered conversations.
-        </p>
-        """, unsafe_allow_html=True)
-
-        st.divider()
-
-        col1, col2, col3 = st.columns(3)
-
-        with col1:
-            st.metric(
-                "📚 Total Documents",
-                len(st.session_state.documents)
-            )
-
-        with col2:
-            st.metric(
-                "💬 Questions Asked",
-                st.session_state.query_count
-            )
-
-        with col3:
-            st.metric(
-                "🧠 AI Status",
-                "Active"
-            )
-
-        st.divider()
-
-        st.subheader("Your Knowledge Workspace")
-
-        st.write("Choose a workspace to explore ECHOMIND.")
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-
-            st.markdown("""
-            <div class="custom-card">
-                <h3>📁 Document Management</h3>
-                <p>Upload and process your documents.</p>
-            </div>
-            """, unsafe_allow_html=True)
-
-            st.button(
-                "Open Document Upload →",
-                key="open_upload",
-                use_container_width=True,
-                on_click=navigate_to,
-                args=("Upload Documents",)
-            )
-
-            st.markdown("""
-            <div class="custom-card">
-                <h3>🔍 Semantic Search</h3>
-                <p>Discover relevant information from your files.</p>
-            </div>
-            """, unsafe_allow_html=True)
-
-            st.button(
-                "Explore AI Search →",
-                key="open_search",
-                use_container_width=True,
-                on_click=navigate_to,
-                args=("Ask AI",)
-            )
-
-            st.markdown("""
-            <div class="custom-card">
-                <h3>📚 Knowledge Library</h3>
-                <p>Access and manage stored documents.</p>
-            </div>
-            """, unsafe_allow_html=True)
-
-            st.button(
-                "Open Knowledge Base →",
-                key="open_library",
-                use_container_width=True,
-                on_click=navigate_to,
-                args=("Knowledge Base",)
-            )
-
-        with col2:
-
-            st.markdown("""
-            <div class="custom-card">
-                <h3>🤖 Gemini AI</h3>
-                <p>Generate intelligent answers using AI.</p>
-            </div>
-            """, unsafe_allow_html=True)
-
-            st.button(
-                "Start AI Assistant →",
-                key="open_ai",
-                use_container_width=True,
-                on_click=navigate_to,
-                args=("Ask AI",)
-            )
-
-            st.markdown("""
-            <div class="custom-card">
-                <h3>💬 Conversational Memory</h3>
-                <p>Continue your conversations with AI.</p>
-            </div>
-            """, unsafe_allow_html=True)
-
-            st.button(
-                "Continue Conversation →",
-                key="open_chat",
-                use_container_width=True,
-                on_click=navigate_to,
-                args=("Ask AI",)
-            )
-
-            st.markdown("""
-            <div class="custom-card">
-                <h3>⚡ Smart Knowledge Discovery</h3>
-                <p>Explore information from uploaded documents.</p>
-            </div>
-            """, unsafe_allow_html=True)
-
-            st.button(
-                "Explore Knowledge →",
-                key="open_knowledge",
-                use_container_width=True,
-                on_click=navigate_to,
-                args=("Knowledge Base",)
-            )
-            
-
-    # ==========================================
-    # 5. DOCUMENT UPLOAD
-    # ==========================================
-
-    elif menu == "Upload Documents":
-
-        st.markdown(
-            '<div class="hero-title">📁 Upload Documents</div>',
-            unsafe_allow_html=True
-        )
-
-        st.write(
-            "Upload PDF, TXT or DOCX documents "
-            "to build your knowledge library."
-        )
-
-        uploaded_files = st.file_uploader(
-            "Choose your documents",
-            type=["pdf", "txt", "docx"],
-            accept_multiple_files=True
-        )
-
-        if st.button("⚡ Process Documents"):
-
-            if uploaded_files:
-
-                added = 0
-
-                for file in uploaded_files:
-
-                    existing = any(
-                        doc["name"] == file.name
-                        for doc in st.session_state.documents
-                    )
-
-                    if existing:
-                        st.warning(
-                            f"{file.name} already exists."
-                        )
-                        continue
-
-                    try:
-
-                        file.seek(0)
-
-                        extracted_text = extract_text(file)
-
-                        if not extracted_text or not extracted_text.strip():
-
-                            st.warning(
-                                f"No readable text found in {file.name}."
-                            )
-                            continue
-
-                        document = {
-                            "name": file.name,
-                            "content": extracted_text
-                        }
-
-                        st.session_state.documents.append(document)
-
-                        added += 1
-
-                        st.success(
-                            f"Successfully processed: {file.name}"
-                        )
-
-                    except Exception as e:
-
-                        st.error(
-                            f"Error processing {file.name}: {str(e)}"
-                        )
-
-                if added > 0:
-
-                    save_documents(
-                        st.session_state.documents
-                    )
-
-                    st.success(
-                        f"🎉 {added} document(s) added successfully!"
-                    )
-
-            else:
-
-                st.warning("Please upload a document first.")
-
-    # ==========================================
-    # 6. ASK AI
-    # ==========================================
-
-    elif menu == "Ask AI":
-
-        st.markdown(
-            '<div class="hero-title">💬 ECHOMIND AI</div>',
-            unsafe_allow_html=True
-        )
-
-        st.caption(
-            "Ask questions and explore your knowledge base."
-        )
-
-        if not st.session_state.documents:
-
-            st.warning(
-                "Please upload documents before starting a conversation."
-            )
-
-        else:
-
-            if st.button("🗑️ Clear Conversation"):
-
-                st.session_state.chat_history = []
-                st.rerun()
-
-            st.divider()
-
-            for message in st.session_state.chat_history:
-
-                with st.chat_message(message["role"]):
-                    st.write(message["content"])
-
-            question = st.chat_input(
-                "Ask something about your documents..."
-            )
-
-            if question:
-
-                st.session_state.chat_history.append({
-                    "role": "user",
-                    "content": question
-                })
-
-                with st.chat_message("user"):
-                    st.write(question)
-
-                try:
-
-                    with st.spinner("🔍 Searching documents..."):
-
-                        results = retrieve_documents(
-                            question,
-                            st.session_state.documents
-                        )
-
-                    if results:
-
-                        context = "\n\n".join(
-                            [
-                                f"DOCUMENT: {doc['name']}\n"
-                                f"CONTENT: {doc['content']}"
-                                for doc in results
-                            ]
-                        )
-
-                    else:
-
-                        context = (
-                            "No matching document content was found. "
-                            "Do not invent information from documents."
-                        )
-
-                    with st.chat_message("assistant"):
-
-                        with st.spinner(
-                            "🤖 ECHOMIND is thinking..."
-                        ):
-
-                            answer = generate_answer(
-                                question,
-                                context,
-                                st.session_state.chat_history[:-1]
-                            )
-
-                        st.write(answer)
-
-                        if results:
-
-                            source_names = list(
-                                dict.fromkeys(
-                                    doc["name"]
-                                    for doc in results
-                                )
-                            )
-
-                            st.caption(
-                                "📚 Sources: "
-                                + ", ".join(source_names)
-                            )
-
-                    st.session_state.chat_history.append({
-                        "role": "assistant",
-                        "content": answer
-                    })
-
-                    st.session_state.query_count += 1
-
-                except Exception as e:
-
-                    st.error(f"AI Error: {str(e)}")
-
-    # ==========================================
-    # 7. KNOWLEDGE BASE
-    # ==========================================
-
-    elif menu == "Knowledge Base":
-
-        st.markdown(
-            '<div class="hero-title">📚 Knowledge Library</div>',
-            unsafe_allow_html=True
-        )
-
-        st.markdown(
-            '<p style="color:#a5afd1;">'
-            'Explore and manage your stored documents.'
-            '</p>',
-            unsafe_allow_html=True
-        )
-
-        st.divider()
-
-        if st.session_state.documents:
-
-            total_documents = len(
-                st.session_state.documents
-            )
-
-            total_words = sum(
-                len(doc.get("content", "").split())
-                for doc in st.session_state.documents
-            )
-
-            col1, col2 = st.columns(2)
-
-            with col1:
-                st.metric("📄 Total Documents", total_documents)
-
-            with col2:
-                st.metric("📝 Total Words", total_words)
-
-            st.divider()
-
-            st.subheader("Your Uploaded Documents")
-
-            for index, doc in enumerate(
-                st.session_state.documents
-            ):
-
-                with st.container():
-
-                    st.markdown(
-                        f"""
-                        <div class="custom-card">
-                            <h3>📄 {doc['name']}</h3>
-                            <p>Document {index + 1}</p>
-                            <p>Words: {len(doc.get('content', '').split())}</p>
-                            <p style="color:#a78bfa;">
-                                ● Successfully Stored
-                            </p>
-                        </div>
-                        """,
-                        unsafe_allow_html=True
-                    )
-
-                    with st.expander("View Document Content"):
-                        st.write(doc.get("content", "")[:3000])
-
-                    if st.button(
-                        "🗑️ Delete Document",
-                        key=f"delete_document_{index}"
-                    ):
-
-                        deleted_doc = st.session_state.documents.pop(index)
-
-                        save_documents(
-                            st.session_state.documents
-                        )
-
-                        st.success(
-                            f"{deleted_doc['name']} deleted successfully!"
-                        )
-
-                        st.rerun()
-
-        else:
-
-            st.info(
-                "Your knowledge library is currently empty."
-            )
-
-            st.markdown("""
-            <div class="custom-card">
-                <h3>🧠 Build Your Knowledge Space</h3>
-                <p>
-                    Upload PDF, DOCX or TXT files and let
-                    ECHOMIND organize your information.
-                </p>
-            </div>
-            """, unsafe_allow_html=True)
+Project ECHO – Preserving Organizational Knowledge. Making Information Accessible. Empowering Better Decisions.
