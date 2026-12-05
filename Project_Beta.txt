@@ -1,0 +1,8 @@
+Project Beta is a cloud computing
+management platform.
+
+It focuses on cloud storage, data
+security and scalable infrastructure.
+
+The platform helps organizations
+manage digital resources.

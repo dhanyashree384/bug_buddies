@@ -1,0 +1,9 @@
+Project Alpha is an AI-powered student
+management system.
+
+It helps students organize academic
+information, track project progress
+and manage learning resources.
+
+The system uses artificial intelligence
+to improve productivity.

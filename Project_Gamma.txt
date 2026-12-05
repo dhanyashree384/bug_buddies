@@ -1,0 +1,8 @@
+Project Gamma is a data analytics
+project.
+
+It focuses on collecting, processing
+and visualizing information.
+
+The project uses Python, Pandas
+and data visualization techniques.
