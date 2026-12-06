@@ -9,7 +9,7 @@ def generate_answer(question, context, history=None):
         api_key = st.secrets.get("gemini_api_key")
 
         if not api_key:
-            return "Error: Gemini API key is missing. Please configure it in Streamlit Secrets."
+            return "Error: Gemini API key is missing."
 
         # 2. Initialize Gemini client
         client = genai.Client(api_key=api_key)
@@ -41,7 +41,9 @@ DOCUMENT CONTEXT:
 CURRENT QUESTION:
 {question}
 
-
+Answer clearly using the provided document context.
+If the answer is not available, say so.
+"""
 
         # 5. Generate response
         response = client.models.generate_content(
@@ -59,7 +61,7 @@ CURRENT QUESTION:
         error_message = str(e)
 
         if "429" in error_message:
-            return "Gemini API quota exceeded. Please check your API quota and billing."
+            return "Gemini API quota exceeded. Please check your API quota."
 
         elif "403" in error_message or "API_KEY_INVALID" in error_message:
             return "Gemini API authentication failed. Please check your API key."
