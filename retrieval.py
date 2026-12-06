@@ -63,7 +63,7 @@ def cosine_similarity(vector_a, vector_b):
 
 def retrieve_documents(question, documents):
     api_key = st.secrets.get(
-    "ECHOMIND_GEMINI_API_KEY")
+    "gemini_api_key")
 
     
 
