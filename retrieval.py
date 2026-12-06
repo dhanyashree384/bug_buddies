@@ -73,6 +73,9 @@ def retrieve_documents(question, documents):
         )
 
     client = genai.Client(api_key=api_key)
+    st.write("API key exists:", bool(api_key))
+    st.write("API key type:", type(api_key).__name__)
+    st.write("API key length:", len(api_key) if api_key else 0)
 
     query_embedding = get_embedding(
         client,
