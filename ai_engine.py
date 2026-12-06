@@ -6,7 +6,7 @@ def generate_answer(question, context, history=None):
 
     try:
         # 1. Get API key from Streamlit Secrets
-        api_key = st.secrets.get("AQ.Ab8RN6KzabXghji4pSj7aSf-BUzIing1V2gbdg4eH1j6Agt50Q")
+        api_key = st.secrets.get("gemini_api_key")
 
         if not api_key:
             return "Error: Gemini API key is missing. Please configure it in Streamlit Secrets."
