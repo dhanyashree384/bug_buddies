@@ -2,12 +2,12 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from frontend.styles import load_css
+from styles import load_css
 
-from backend.document_processor import extract_text
-from backend.retrieval import retrieve_documents
-from backend.ai_engine import generate_answer
-from backend.memory import load_documents, save_documents
+from document_processor import extract_text
+from retrieval import retrieve_documents
+from ai_engine import generate_answer
+from memory import load_documents, save_documents
 
 
 # ==========================================
