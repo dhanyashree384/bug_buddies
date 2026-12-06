@@ -1,14 +1,13 @@
-
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from styles import load_css
+from frontend.styles import load_css
 
-from document_processor import extract_text
-from retrieval import retrieve_documents
-from ai_engine import generate_answer
-from memory import load_documents, save_documents
+from backend.document_processor import extract_text
+from backend.retrieval import retrieve_documents
+from backend.ai_engine import generate_answer
+from backend.memory import load_documents, save_documents
 
 
 # ==========================================
@@ -39,7 +38,11 @@ def show_document_visualizations():
         content = doc.get("content", "")
 
         word_count = len(content.split())
-        file_type = name.split(".")[-1].upper() if "." in name else "UNKNOWN"
+
+        file_type = (
+            name.split(".")[-1].upper()
+            if "." in name else "UNKNOWN"
+        )
 
         data.append({
             "Document": name,
@@ -71,13 +74,20 @@ def show_document_visualizations():
         xaxis_tickangle=-30
     )
 
-    st.plotly_chart(fig1, use_container_width=True)
+    st.plotly_chart(
+        fig1,
+        use_container_width=True
+    )
 
     # CHART 2: FILE TYPE DISTRIBUTION
 
     st.subheader("🥧 Document Format Distribution")
 
-    file_counts = df["File Type"].value_counts().reset_index()
+    file_counts = (
+        df["File Type"]
+        .value_counts()
+        .reset_index()
+    )
 
     file_counts.columns = ["File Type", "Count"]
 
@@ -95,7 +105,10 @@ def show_document_visualizations():
         textinfo="percent+label"
     )
 
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(
+        fig2,
+        use_container_width=True
+    )
 
     # CHART 3: ANALYTICS TABLE
 
@@ -123,7 +136,13 @@ def display_interface():
     # ==========================================
 
     if "documents" not in st.session_state:
-        st.session_state.documents = load_documents()
+
+        try:
+            st.session_state.documents = load_documents() or []
+
+        except Exception as e:
+            st.error(f"Unable to load documents: {str(e)}")
+            st.session_state.documents = []
 
     if "query_count" not in st.session_state:
         st.session_state.query_count = 0
@@ -159,6 +178,7 @@ def display_interface():
     )
 
     st.sidebar.divider()
+
     st.sidebar.caption("Powered by Generative AI")
 
     # ==========================================
@@ -214,7 +234,9 @@ def display_interface():
 
         st.subheader("Your Knowledge Workspace")
 
-        st.write("Choose a workspace to explore ECHOMIND.")
+        st.write(
+            "Choose a workspace to explore ECHOMIND."
+        )
 
         col1, col2 = st.columns(2)
 
@@ -343,12 +365,14 @@ def display_interface():
                 for file in uploaded_files:
 
                     existing = any(
-                        doc["name"] == file.name
+                        doc.get("name") == file.name
                         for doc in st.session_state.documents
                     )
 
                     if existing:
-                        st.warning(f"{file.name} already exists.")
+                        st.warning(
+                            f"{file.name} already exists."
+                        )
                         continue
 
                     try:
@@ -357,7 +381,11 @@ def display_interface():
 
                         extracted_text = extract_text(file)
 
-                        if not extracted_text or not extracted_text.strip():
+                        if (
+                            not extracted_text
+                            or not extracted_text.strip()
+                        ):
+
                             st.warning(
                                 f"No readable text found in {file.name}."
                             )
@@ -377,22 +405,36 @@ def display_interface():
                         )
 
                     except Exception as e:
+
                         st.error(
                             f"Error processing {file.name}: {str(e)}"
                         )
 
                 if added > 0:
 
-                    save_documents(st.session_state.documents)
+                    try:
 
-                    st.success(
-                        f"🎉 {added} document(s) added successfully!"
-                    )
+                        save_documents(
+                            st.session_state.documents
+                        )
 
-                    st.rerun()
+                        st.success(
+                            f"🎉 {added} document(s) added successfully!"
+                        )
+
+                        st.rerun()
+
+                    except Exception as e:
+
+                        st.error(
+                            f"Unable to save documents: {str(e)}"
+                        )
 
             else:
-                st.warning("Please upload a document first.")
+
+                st.warning(
+                    "Please upload a document first."
+                )
 
     # ==========================================
     # ASK AI
@@ -420,6 +462,7 @@ def display_interface():
             if st.button("🗑️ Clear Conversation"):
 
                 st.session_state.chat_history = []
+
                 st.rerun()
 
             st.divider()
@@ -471,7 +514,9 @@ def display_interface():
 
                     with st.chat_message("assistant"):
 
-                        with st.spinner("🤖 ECHOMIND is thinking..."):
+                        with st.spinner(
+                            "🤖 ECHOMIND is thinking..."
+                        ):
 
                             answer = generate_answer(
                                 question,
@@ -485,12 +530,14 @@ def display_interface():
 
                             source_names = list(
                                 dict.fromkeys(
-                                    doc["name"] for doc in results
+                                    doc["name"]
+                                    for doc in results
                                 )
                             )
 
                             st.caption(
-                                "📚 Sources: " + ", ".join(source_names)
+                                "📚 Sources: "
+                                + ", ".join(source_names)
                             )
 
                     st.session_state.chat_history.append({
@@ -501,7 +548,19 @@ def display_interface():
                     st.session_state.query_count += 1
 
                 except Exception as e:
-                    st.error(f"AI Error: {str(e)}")
+
+                    st.error(
+                        "Unable to generate an AI response."
+                    )
+
+                    st.exception(e)
+
+                    # Remove the failed user message
+                    if (
+                        st.session_state.chat_history
+                        and st.session_state.chat_history[-1]["role"] == "user"
+                    ):
+                        st.session_state.chat_history.pop()
 
     # ==========================================
     # KNOWLEDGE BASE
@@ -525,9 +584,9 @@ def display_interface():
 
         if st.session_state.documents:
 
-            # DOCUMENT METRICS
-
-            total_documents = len(st.session_state.documents)
+            total_documents = len(
+                st.session_state.documents
+            )
 
             total_words = sum(
                 len(doc.get("content", "").split())
@@ -537,14 +596,18 @@ def display_interface():
             col1, col2 = st.columns(2)
 
             with col1:
-                st.metric("📄 Total Documents", total_documents)
+                st.metric(
+                    "📄 Total Documents",
+                    total_documents
+                )
 
             with col2:
-                st.metric("📝 Total Words", total_words)
+                st.metric(
+                    "📝 Total Words",
+                    total_words
+                )
 
             st.divider()
-
-            # VISUALIZATION
 
             st.subheader("📊 Library Insights")
 
@@ -556,7 +619,9 @@ def display_interface():
 
             st.subheader("🗑️ Manage Documents")
 
-            with st.expander("Delete All Uploaded Documents"):
+            with st.expander(
+                "Delete All Uploaded Documents"
+            ):
 
                 st.warning(
                     "This action will permanently clear all "
@@ -580,6 +645,7 @@ def display_interface():
                         save_documents([])
 
                         st.session_state.documents = []
+
                         st.session_state.chat_history = []
 
                         st.success(
@@ -600,7 +666,9 @@ def display_interface():
 
             st.subheader("Your Uploaded Documents")
 
-            for index, doc in enumerate(st.session_state.documents):
+            for index, doc in enumerate(
+                st.session_state.documents
+            ):
 
                 with st.container():
 
@@ -622,7 +690,9 @@ def display_interface():
                         unsafe_allow_html=True
                     )
 
-                    with st.expander("View Document Content"):
+                    with st.expander(
+                        "View Document Content"
+                    ):
 
                         st.write(
                             doc.get("content", "")[:3000]
@@ -633,15 +703,29 @@ def display_interface():
                         key=f"delete_document_{index}"
                     ):
 
-                        deleted_doc = st.session_state.documents.pop(index)
+                        try:
 
-                        save_documents(st.session_state.documents)
+                            updated_documents = (
+                                st.session_state.documents.copy()
+                            )
 
-                        st.success(
-                            f"{deleted_doc['name']} deleted successfully!"
-                        )
+                            deleted_doc = updated_documents.pop(index)
 
-                        st.rerun()
+                            save_documents(updated_documents)
+
+                            st.session_state.documents = updated_documents
+
+                            st.success(
+                                f"{deleted_doc['name']} deleted successfully!"
+                            )
+
+                            st.rerun()
+
+                        except Exception as e:
+
+                            st.error(
+                                f"Unable to delete document: {str(e)}"
+                            )
 
         else:
 
