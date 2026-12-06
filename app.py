@@ -1,5 +1,4 @@
 import streamlit as st
-from interface import display_interface
 
 st.set_page_config(
     page_title="EchoMind",
@@ -7,8 +6,12 @@ st.set_page_config(
     layout="wide"
 )
 
+from interface import display_interface
+
+
 def main():
     display_interface()
+
 
 if __name__ == "__main__":
     main()
